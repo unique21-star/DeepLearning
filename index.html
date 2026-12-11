@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>日课 · 身体记录 — 项目演示 Demo</title>
+<style>
+  :root{
+    --paper:#f3f1ea;
+    --paper-2:#eae7dc;
+    --card:#fbfaf4;
+    --line:#cec9b8;
+    --line-2:#e0dbca;
+    --ink:#14140f;
+    --ink-2:#3a382f;
+    --muted:#787468;
+    --faint:#a29d8e;
+    --amber:#ffd100;
+    --amber-deep:#e0b400;
+    --amber-soft:#fff2bc;
+    --amber-ink:#836a00;
+    --water:#336d85;
+    --ok:#2f7a55;
+    --bad:#a83a22;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:#e6e3d8;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:999;pointer-events:none;opacity:.04;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .page{
+    max-width:1220px;margin:0 auto;padding:26px 24px 64px;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(to right, rgba(20,20,15,.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20,20,15,.04) 1px, transparent 1px);
+    background-size:26px 26px;
+    border-left:1px solid var(--line);
+    border-right:1px solid var(--line);
+    min-height:100vh;
+  }
+  h1,h2,h3,p,ul{margin:0}
+  ul{padding:0;list-style:none}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  .mono{font-family:var(--mono)}
+
+  /* ---------- 顶部 ---------- */
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding-bottom:14px;border-bottom:1px solid var(--ink);
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{
+    width:32px;height:32px;flex:none;background:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .brand-mark svg{width:22px;height:22px;display:block}
+  .brand-txt b{display:block;font-size:18px;letter-spacing:.06em;line-height:1.2}
+  .brand-txt i{
+    display:block;font-style:normal;font-family:var(--mono);
+    font-size:8px;letter-spacing:.22em;color:var(--faint);margin-top:3px;
+  }
+  .top-meta{
+    text-align:right;font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+    color:var(--muted);line-height:1.8;
+  }
+  .top-meta b{display:block;color:var(--ink);font-size:10px;letter-spacing:.16em}
+
+  /* ---------- 首屏 ---------- */
+  .hero{
+    display:grid;grid-template-columns:minmax(0,1fr) 432px;gap:44px;
+    align-items:start;padding:38px 0 30px;
+  }
+  .hero-copy,.hero-demo{min-width:0}
+  .kicker{
+    display:inline-block;background:var(--amber);color:var(--ink);
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+    padding:3px 9px;margin-bottom:16px;
+  }
+  h1{
+    font-size:clamp(38px,5.2vw,62px);line-height:1.06;letter-spacing:-.02em;
+    font-weight:800;margin-bottom:16px;
+  }
+  h1 span{color:var(--amber-deep);padding:0 2px}
+  .lede{font-size:16px;color:var(--ink-2);max-width:34em;margin-bottom:22px}
+  .lede b{background:linear-gradient(transparent 62%,var(--amber-soft) 62%);font-weight:700}
+  .stats{
+    display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--ink);
+    margin-bottom:22px;background:var(--card);
+  }
+  .stat{flex:1 1 0;min-width:92px;padding:11px 12px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:0}
+  .stat b{display:block;font-size:24px;line-height:1.1;letter-spacing:-.02em}
+  .stat i{
+    display:block;font-style:normal;font-family:var(--mono);
+    font-size:8px;letter-spacing:.14em;color:var(--muted);margin-top:5px;
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 18px;border:1px solid var(--ink);
+    font-size:13.5px;font-weight:600;letter-spacing:.02em;
+    background:var(--card);transition:transform .12s ease,background .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.primary:hover{background:#000}
+  .btn .arr{font-family:var(--mono);font-size:12px}
+  .note{font-size:12px;color:var(--muted);max-width:36em}
+  .note b{color:var(--ink-2)}
+  .factbox{margin-top:20px;border:1px solid var(--line);background:var(--card);max-width:36em}
+  .fact{
+    display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;
+    padding:9px 12px;border-bottom:1px solid var(--line-2);font-size:12px;
+  }
+  .fact:last-child{border-bottom:0}
+  .fact span{
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;
+    color:var(--faint);padding-top:2px;
+  }
+  .fact b{font-weight:600;color:var(--ink-2)}
+
+  /* ---------- 手机演示 ---------- */
+  .hero-demo{position:relative}
+  .demo-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{
+    font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+    padding:5px 9px;border:1px solid var(--line);background:var(--card);color:var(--muted);
+  }
+  .chip.on{background:var(--amber);border-color:var(--ink);color:var(--ink)}
+  .phone{
+    width:100%;max-width:404px;margin:0 auto;
+    background:var(--ink);padding:10px;border-radius:40px;
+    box-shadow:0 26px 50px -22px rgba(20,20,15,.55),0 0 0 1px rgba(20,20,15,.2);
+  }
+  .phone-screen{
+    position:relative;width:100%;aspect-ratio:392/812;
+    background:var(--paper);border-radius:31px;overflow:hidden;
+  }
+  .phone-screen iframe{display:block;width:100%;height:100%;border:0;background:var(--paper)}
+  .demo-hint{
+    max-width:404px;margin:10px auto 0;text-align:center;
+    font-size:11.5px;color:var(--muted);
+  }
+  .demo-hint b{color:var(--ink-2)}
+
+  /* ---------- 通用区块 ---------- */
+  section.block{padding:34px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+  .sec-no{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--amber-ink)}
+  h2{font-size:24px;letter-spacing:-.01em;line-height:1.3}
+  .sec-sub{color:var(--muted);font-size:13.5px;margin-bottom:22px;max-width:52em}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(214px,1fr));gap:12px}
+  .card{
+    background:var(--card);border:1px solid var(--line);padding:16px 16px 15px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .card .idx{
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--amber-ink);
+    display:flex;align-items:center;gap:7px;
+  }
+  .card .idx::after{content:"";height:1px;flex:1;background:var(--line-2)}
+  .card h3{font-size:16px;line-height:1.35}
+  .card p{font-size:12.5px;color:var(--ink-2)}
+  .card ul{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+  .card li{font-size:12px;color:var(--muted);padding-left:11px;position:relative}
+  .card li::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;background:var(--amber)}
+
+  .tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .tech-item{
+    background:var(--card);border:1px solid var(--line);padding:15px 16px;
+    display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;
+  }
+  .tech-item .n{
+    font-family:var(--mono);font-size:10px;color:var(--ink);
+    background:var(--amber);width:30px;height:22px;display:flex;align-items:center;justify-content:center;
+  }
+  .tech-item h3{font-size:14px;margin-bottom:3px}
+  .tech-item p{font-size:12.3px;color:var(--muted)}
+
+  .steps{counter-reset:s;display:grid;gap:0;border-top:1px solid var(--line)}
+  .step{
+    display:grid;grid-template-columns:86px 1fr;gap:16px;
+    padding:14px 2px;border-bottom:1px solid var(--line-2);align-items:start;
+  }
+  .step .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--amber-ink);padding-top:2px}
+  .step h3{font-size:15px;margin-bottom:3px}
+  .step p{font-size:12.8px;color:var(--muted)}
+  .step b{color:var(--ink-2)}
+
+  .run{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .run-item{background:var(--card);border:1px solid var(--line);padding:15px 16px}
+  .run-item h3{font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .run-item h3 span{
+    font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--muted);
+    border:1px solid var(--line);padding:2px 5px;
+  }
+  pre{
+    margin:0;background:var(--ink);color:#f0ede2;padding:11px 12px;
+    font-family:var(--mono);font-size:11px;line-height:1.75;overflow-x:auto;
+  }
+  pre b{color:var(--amber);font-weight:400}
+  .run-item p{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+  .boundary{
+    margin-top:14px;border:1px solid var(--ink);background:var(--amber-soft);
+    padding:14px 16px;font-size:12.5px;color:var(--ink-2);
+  }
+  .boundary b{color:var(--ink)}
+
+  footer{
+    margin-top:34px;padding-top:18px;border-top:1px solid var(--ink);
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
+    font-size:12px;color:var(--muted);
+  }
+  footer .who{font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+
+  @media (max-width:960px){
+    .page{padding:18px 16px 48px}
+    .hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:26px}
+    .hero-demo{order:2}
+    .phone{max-width:380px}
+    .top-meta{display:none}
+    h1{font-size:clamp(34px,9vw,46px)}
+    .step{grid-template-columns:70px 1fr;gap:10px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+    .stat{min-width:0;padding:10px 7px}
+    .stat b{font-size:20px}
+    .stat i{font-size:7px;letter-spacing:.06em}
+  }
+  @media (max-width:420px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stat:nth-child(2){border-right:0}
+    .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+    .actions .btn{flex:1 1 auto;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 21L21 3" stroke="#ffd100" stroke-width="5"/><path d="M3 9h11M3 14h7" stroke="#f3f1ea" stroke-width="1.6"/></svg>
+      </span>
+      <span class="brand-txt"><b>日课</b><i>DAILY BODY LOG / DEMO</i></span>
+    </div>
+    <div class="top-meta">
+      <b>2026 秋 · 课程项目</b>
+      最终演示 DEMO<br>
+      纯本地 · PWA · 零后端
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="kicker">FINAL PROJECT DEMO / 2026.12</div>
+      <h1>日课<span>·</span>身体记录</h1>
+      <p class="lede">
+        一个<b>纯本地</b>的手机端生活记录应用：体重、体脂率、腰围、饮水、饮食热量、运动、睡眠、步数与习惯打卡。
+        没有账号、没有服务器、不发起任何网络请求——数据只写在当前浏览器的 localStorage 里。
+      </p>
+      <div class="stats">
+        <div class="stat"><b>5</b><i>PAGES / 页面</i></div>
+        <div class="stat"><b>0</b><i>BACKEND / 后端</i></div>
+        <div class="stat"><b>0</b><i>NETWORK / 网络请求</i></div>
+        <div class="stat"><b>40</b><i>FOODS / 食物库</i></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="app/index.html#/today" target="_blank" rel="noopener">打开完整应用 <span class="arr">↗</span></a>
+        <button class="btn" id="reload" type="button">重载演示 <span class="arr">↻</span></button>
+      </div>
+      <p class="note">
+        首次打开会自动写入 <b>30 天示例数据</b>（今天除外），方便立刻看到曲线；
+        在「我的 → 清除演示数据」可一键删除。所有数据仅保存在当前浏览器，清缓存或换域名会丢失，建议用「导出 JSON」备份。
+      </p>
+      <div class="factbox">
+        <div class="fact"><span>PROJECT</span><b>日课 · 身体记录</b></div>
+        <div class="fact"><span>FORM</span><b>纯本地 PWA · 5 个页面 · 无后端</b></div>
+        <div class="fact"><span>STACK</span><b>原生 JS · localStorage · SVG · Service Worker</b></div>
+        <div class="fact"><span>AUTHOR</span><b>郭振泽 · 2024 级 · 电子信息科学与技术 · 0241121847</b></div>
+      </div>
+    </div>
+
+    <div class="hero-demo">
+      <div class="demo-chips" role="tablist" aria-label="演示页面切换">
+        <button class="chip on" data-tab="today" type="button">今天</button>
+        <button class="chip" data-tab="intake" type="button">饮食</button>
+        <button class="chip" data-tab="trend" type="button">趋势</button>
+        <button class="chip" data-tab="habits" type="button">习惯</button>
+        <button class="chip" data-tab="me" type="button">我的</button>
+      </div>
+      <div class="phone">
+        <div class="phone-screen">
+          <iframe id="frame" src="app/index.html#/today" title="日课 · 身体记录 应用演示"></iframe>
+        </div>
+      </div>
+      <p class="demo-hint">可直接在右侧操作，也可点上方页签切换；<b>手机扫码/打开同一页面</b>体验更接近真实使用。</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="sec-no">01 / WHY</span><h2>为什么做这个</h2></div>
+    <p class="sec-sub">
+      健康记录常常被拆在多个 App 里：体重一个、饮食一个、运动一个；每个都要注册账号、上传云端、接受推送。
+      这个项目反过来做——把记录留在一个页面里，把数据留在你自己的设备上。
+    </p>
+    <div class="cards">
+      <article class="card">
+        <div class="idx">LOCAL FIRST</div>
+        <h3>数据不出本机</h3>
+        <p>没有账号和后端，所有记录写入浏览器 localStorage；不联网也能完整使用。</p>
+      </article>
+      <article class="card">
+        <div class="idx">ONE SCREEN</div>
+        <h3>一屏看完今天</h3>
+        <p>体重、饮水、热量、运动、睡眠、步数、体脂、腰围和习惯，集中在「今天」页。</p>
+      </article>
+      <article class="card">
+        <div class="idx">HONEST</div>
+        <h3>不假装会识别</h3>
+        <p>拍照只做本地缩略图回看，热量由食物库或手动填写；不把图片传到云端。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="sec-no">02 / PAGES</span><h2>五个页面，一条完整的记录链</h2></div>
+    <p class="sec-sub">从记录到回看，再到根据代谢目标调整摄入——每个页面只做一件事，但彼此连通。</p>
+    <div class="cards">
+      <article class="card">
+        <div class="idx">01 / TODAY</div>
+        <h3>今天</h3>
+        <ul>
+          <li>体重 ±0.1 快速调、与上次差值、近 14 天迷你趋势线</li>
+          <li>饮水环形进度 + 快捷加量，按 7:00–22:00 摊分目标</li>
+          <li>热量摄入/目标/剩余，运动总分钟与类型快速添加</li>
+          <li>睡眠、步数、体脂率、腰围、习惯打卡与当日备注</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="idx">02 / INTAKE</div>
+        <h3>饮食</h3>
+        <ul>
+          <li>热量圆环：中心显示「还可吃 / 已超出」</li>
+          <li>早 / 午 / 晚 / 加餐分布柱，按三餐分组并小计</li>
+          <li>40 种常见食物按份量给热量，可搜索</li>
+          <li>拍照或手动记录一餐，图片本地压缩到 300px</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="idx">03 / TRENDS</div>
+        <h3>趋势</h3>
+        <ul>
+          <li>体重 / 体脂率 / 腰围三条曲线可切换</li>
+          <li>7 天与 30 天视图，30 天叠加 7 日移动平均</li>
+          <li>热量 7 日、饮水 7 日、本周概览与 BMI</li>
+          <li>手绘 SVG 图表，不依赖图表库</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="idx">04 / HABITS</div>
+        <h3>习惯</h3>
+        <ul>
+          <li>新增与删除习惯</li>
+          <li>14 天打卡格，连续天数自动计算</li>
+          <li>累计次数与全勤统计</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="idx">05 / PROFILE</div>
+        <h3>我的</h3>
+        <ul>
+          <li>Mifflin-St Jeor / Harris-Benedict / Katch-McArdle 三种代谢公式</li>
+          <li>BMR / TDEE / 活动系数，减脂 −15% / 维持 / 增肌 +10%</li>
+          <li>蛋白质·碳水·脂肪克数与占比，预计每周体重变化</li>
+          <li>30 天热量收支曲线、BMI、导出/导入 JSON</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="sec-no">03 / TECH</span><h2>技术实现</h2></div>
+    <p class="sec-sub">没有框架、没有构建步骤、没有第三方依赖；整个应用由三个静态文件和一个 Service Worker 组成。</p>
+    <div class="tech">
+      <div class="tech-item"><span class="n">01</span><div><h3>原生 JavaScript，零依赖</h3><p>状态、五个页面、路由、图表全部写在 app.js 中，打开即运行。</p></div></div>
+      <div class="tech-item"><span class="n">02</span><div><h3>localStorage 单键存储</h3><p>键名 daily-log-v1，一条 JSON 保存资料、习惯与按日期组织的记录。</p></div></div>
+      <div class="tech-item"><span class="n">03</span><div><h3>手绘 SVG 图表</h3><p>体重、体脂、腰围、热量、饮水、收支曲线均由代码生成 SVG，不引入图表库。</p></div></div>
+      <div class="tech-item"><span class="n">04</span><div><h3>PWA 离线可用</h3><p>manifest + Service Worker 缓存静态资源，https 下可添加到主屏，断网仍能记录。</p></div></div>
+      <div class="tech-item"><span class="n">05</span><div><h3>本地图片压缩</h3><p>拍照后在 canvas 中压到 300px 再存入 localStorage，一张约 15–25 KB。</p></div></div>
+      <div class="tech-item"><span class="n">06</span><div><h3>代谢与宏量计算</h3><p>三套 BMR 公式 × 活动系数得 TDEE，再按目标拆蛋白质、脂肪与碳水。</p></div></div>
+    </div>
+    <div class="boundary">
+      <b>边界说明：</b>拍照不会自动识别热量——纯本地网页没有视觉模型可用。现在的做法是「拍照存缩略图 + 食物库/手填热量」；
+      真正的拍照识别需要把图片发到云端模型，会破坏「纯本地」的设定，因此没有默认接入。
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="sec-no">04 / DEMO</span><h2>课堂演示路线（约 3 分钟）</h2></div>
+    <p class="sec-sub">按下面的顺序操作，可以在一屏内讲清「记录—回看—调整」的闭环。</p>
+    <div class="steps">
+      <div class="step"><div class="t">0:00 — 0:40</div><div><h3>今天页：一屏看完</h3><p>调一次体重看差值，点饮水快捷加量，展示热量剩余和运动分钟，最后勾一个习惯。</p></div></div>
+      <div class="step"><div class="t">0:40 — 1:30</div><div><h3>饮食页：热量圆环</h3><p>看「还可吃」圆环与三餐分布，搜索「鸡胸肉」加入午餐，观察圆环和分组小计同步变化。</p></div></div>
+      <div class="step"><div class="t">1:30 — 2:10</div><div><h3>趋势页：三条曲线</h3><p>切换体重 / 体脂率 / 腰围，切 7 天与 30 天，指出 30 天视图里的 7 日移动平均。</p></div></div>
+      <div class="step"><div class="t">2:10 — 2:50</div><div><h3>我的页：代谢与目标</h3><p>切换三种 BMR 公式看 TDEE 变化，设一个减脂目标，展示 30 天热量收支曲线。</p></div></div>
+      <div class="step"><div class="t">2:50 — 3:00</div><div><h3>收尾：纯本地</h3><p>开飞行模式重新打开，说明 PWA 离线可用；数据只在 localStorage，可用导出 JSON 备份。</p></div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="sec-no">05 / RUN</span><h2>运行与部署</h2></div>
+    <p class="sec-sub">三种方式任选；课堂演示推荐用本地服务器，PWA 的 Service Worker 需要 https 或 localhost 才会注册。</p>
+    <div class="run">
+      <div class="run-item">
+        <h3>直接打开 <span>FASTEST</span></h3>
+        <pre>双击 <b>demo/index.html</b></pre>
+        <p>所有功能立即可用；部分浏览器会限制 file:// 下的 iframe 预览，可改用下面的方式。</p>
+      </div>
+      <div class="run-item">
+        <h3>本地服务器 <span>RECOMMENDED</span></h3>
+        <pre><b>cd</b> demo
+<b>python</b> -m http.server 8000</pre>
+        <p>浏览器打开 http://localhost:8000/ ，预览和离线缓存都能正常工作。</p>
+      </div>
+      <div class="run-item">
+        <h3>部署成网址 <span>DEPLOY</span></h3>
+        <pre>上传 <b>demo/app/</b> 到
+GitHub Pages / Vercel / Netlify</pre>
+        <p>全是静态文件，无需构建；manifest 与 sw.js 使用相对路径，子目录也能安装到主屏。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>日课 · 身体记录 — 2026 年秋季课程项目最终演示 Demo</div>
+    <div class="who">郭振泽 · 2024 级 · 电子信息科学与技术 · 0241121847</div>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var frame = document.getElementById('frame');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+    var reload = document.getElementById('reload');
+
+    function activate(btn) {
+      chips.forEach(function (b) { b.classList.toggle('on', b === btn); });
+    }
+
+    chips.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activate(btn);
+        var tab = btn.getAttribute('data-tab');
+        try {
+          frame.contentWindow.location.hash = '#/' + tab;
+        } catch (e) {
+          frame.src = 'app/index.html#/' + tab;
+        }
+      });
+    });
+
+    reload.addEventListener('click', function () {
+      activate(chips[0]);
+      frame.src = 'app/index.html?r=' + Date.now() + '#/today';
+    });
+  })();
+</script>
+</body>
+</html>
